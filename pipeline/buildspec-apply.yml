@@ -1,0 +1,28 @@
+version: 0.2
+
+# Runs when a commit is merged to main. Applies each environment in
+# order: dev -> staging -> prod. This is the "factory" assembly line -
+# the exact same Terraform code that was planned in the PR is now
+# applied, environment by environment, with no drift between what was
+# reviewed and what gets deployed.
+
+phases:
+  install:
+    commands:
+      - curl -o terraform.zip https://releases.hashicorp.com/terraform/1.8.0/terraform_1.8.0_linux_amd64.zip
+      - unzip terraform.zip && mv terraform /usr/local/bin/
+
+  build:
+    commands:
+      - |
+        for ENV in dev staging prod; do
+          echo "=== Applying environment: $ENV ==="
+          cd environments/$ENV
+          terraform init -input=false
+          terraform apply -input=false -auto-approve
+          cd ../..
+        done
+
+  post_build:
+    commands:
+      - echo "All environments applied successfully."

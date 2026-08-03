@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyIAMAndOrganizationsChanges",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateUser",
+        "iam:DeleteUser",
+        "iam:CreateAccessKey",
+        "organizations:*",
+        "account:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowEverythingElseWithinFactoryScope",
+      "Effect": "Allow",
+      "Action": "*",
+      "Resource": "*"
+    }
+  ],
+  "_comment": "A permissions boundary sets a MAXIMUM ceiling on what the CodeBuild Terraform role can ever do, no matter what its regular IAM policy grants. This example denies the highest-risk actions (creating IAM users/access keys, touching Organizations/account settings) - meaning even a bug or overly broad future policy change on the role itself cannot escalate into those specific actions. See the IAM Digital Vault / Permission Boundary projects in this GitHub profile for a deeper treatment of this pattern."
+}

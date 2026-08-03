@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowTerraformStateBucketAccess",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:::REPLACE_WITH_YOUR_TF_STATE_BUCKET",
+        "arn:aws:s3:::REPLACE_WITH_YOUR_TF_STATE_BUCKET/*"
+      ]
+    },
+    {
+      "Sid": "AllowManagingFactoryProvisionedResources",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:*"
+      ],
+      "Resource": "*",
+      "_comment": "Broad EC2/VPC permissions are required because this role provisions arbitrary new infrastructure per environment (VPCs, subnets, instances, security groups) whose ARNs don't exist before terraform apply runs. In a real production setup this would typically be tightened with a permissions boundary policy (see README Security Design) rather than left this broad indefinitely."
+    },
+    {
+      "Sid": "AllowCloudWatchLogging",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:*:*:*"
+    }
+  ]
+}

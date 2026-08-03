@@ -1,0 +1,23 @@
+version: 0.2
+
+# Runs on every pull request via a CodeBuild webhook filter (see
+# infrastructure notes in README). Only ever runs `terraform plan` -
+# never `apply` - so a PR can never change real infrastructure, only
+# show what WOULD change.
+
+phases:
+  install:
+    commands:
+      - curl -o terraform.zip https://releases.hashicorp.com/terraform/1.8.0/terraform_1.8.0_linux_amd64.zip
+      - unzip terraform.zip && mv terraform /usr/local/bin/
+
+  build:
+    commands:
+      - echo "Running terraform plan for environment $TF_ENVIRONMENT"
+      - cd environments/$TF_ENVIRONMENT
+      - terraform init -input=false
+      - terraform plan -input=false -no-color | tee /tmp/plan-output.txt
+
+  post_build:
+    commands:
+      - echo "Plan complete - review output above before merging"
